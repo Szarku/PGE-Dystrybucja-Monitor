@@ -10,14 +10,17 @@ from .const import DEFAULTS, DOMAIN
 from homeassistant.helpers.storage import Store
 from .history import reconcile, archived_rows
 from .changes import detect_changes
+from .address import history_key
 
 class Coordinator(DataUpdateCoordinator):
     def __init__(self, hass, entry, session):
         self.entry = entry
+        self.address_data = dict(entry.data)
+        self.address_title = entry.title
         self.settings = DEFAULTS | dict(entry.options)
         self.api = API(session, hass.data.setdefault(f"{DOMAIN}_request_limiter", asyncio.Semaphore(2)))
         self.health = Health()
-        self.history_store = Store(hass, 1, f"{DOMAIN}.history.{entry.entry_id}")
+        self.history_store = Store(hass, 1, history_key(DOMAIN, entry.entry_id, self.address_data))
         self.history = {}
         self._event_baseline_ready = False
         super().__init__(hass, logging.getLogger(__name__), name=entry.title, update_interval=timedelta(minutes=self.settings["interval"]))
@@ -34,7 +37,7 @@ class Coordinator(DataUpdateCoordinator):
         started = monotonic()
         try:
             async with asyncio.timeout(60):
-                rows = normalize(await self.api.outages(self.entry.data["city_sym"], self.entry.data.get("street_sym")))
+                rows = normalize(await self.api.outages(self.address_data["city_sym"], self.address_data.get("street_sym")))
         except Exception as exc:
             self.health.record(utcnow(), monotonic() - started, exc)
             raise UpdateFailed(f"PGE API: {type(exc).__name__}") from exc
@@ -51,7 +54,7 @@ class Coordinator(DataUpdateCoordinator):
                 if self.settings["failures" if change["kind"] == "failure" else "planned"]:
                     self.hass.bus.async_fire("pge_monitor_outage", {
                         **change, "entry_id": self.entry.entry_id,
-                        "address": self.entry.title,
+                        "address": self.address_title,
                     })
             rows = [r for r in rows if self.settings["failures" if r["kind"] == "failure" else "planned"]]
             return {"rows": rows, "updated": now}

@@ -34,6 +34,13 @@
           "failures": "Awarie",
           "calendar": "Kalendarz"
         }
+      },
+      "reconfigure": {
+        "title": "Zmień monitorowany adres",
+        "description": "Historia poprzedniego adresu pozostanie oddzielona. Identyfikatory encji zostaną zachowane.",
+        "data": {
+          "city": "Miejscowość"
+        }
       }
     },
     "error": {

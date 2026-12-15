@@ -34,6 +34,13 @@
           "failures": "Failures",
           "calendar": "Calendar"
         }
+      },
+      "reconfigure": {
+        "title": "Change monitored address",
+        "description": "History for the previous address stays separate. Entity IDs are preserved.",
+        "data": {
+          "city": "City"
+        }
       }
     },
     "error": {

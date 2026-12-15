@@ -5,6 +5,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import selector
 from .api import API
 from .const import DOMAIN, DEFAULTS
+from .address import address_id, reconfigured_data
 
 class Flow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
@@ -24,6 +25,20 @@ class Flow(config_entries.ConfigFlow, domain=DOMAIN):
             except Exception:
                 errors["base"] = "cannot_connect"
         return self.async_show_form(step_id="user", data_schema=vol.Schema({vol.Required("city"): str}), errors=errors)
+
+    async def async_step_reconfigure(self, user_input=None):
+        entry = self._get_reconfigure_entry()
+        errors = {}
+        if user_input is not None:
+            try:
+                rows = await self.api.cities(user_input["city"].strip())
+                self.cities = {str(r["citySym"]): " / ".join(str(r.get(k, "")) for k in ("voivodeshipName", "countyName", "cityName")) for r in rows if r.get("citySym")}
+                if self.cities:
+                    return await self.async_step_pick_city()
+                errors["base"] = "not_found"
+            except Exception:
+                errors["base"] = "cannot_connect"
+        return self.async_show_form(step_id="reconfigure", data_schema=vol.Schema({vol.Required("city", default=entry.data.get("city_label", "").split(" / ")[-1]): str}), errors=errors)
 
     async def async_step_pick_city(self, user_input=None):
         if user_input is not None:
@@ -53,12 +68,23 @@ class Flow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(step_id="pick_street", data_schema=vol.Schema({vol.Required("street_sym"): vol.In(self.streets)}))
 
     async def async_step_finish(self, user_input=None):
+        entry = self._get_reconfigure_entry() if self.source == config_entries.SOURCE_RECONFIGURE else None
+        data = {"city_sym": self.city, "street_sym": None if self.street == "ALL" else self.street, "city_label": self.cities[self.city], "street_label": self.streets[self.street]}
         if user_input is not None:
-            await self.async_set_unique_id(f"{self.city}:{self.street}")
-            self._abort_if_unique_id_configured()
-            data = {"city_sym": self.city, "street_sym": None if self.street == "ALL" else self.street, "city_label": self.cities[self.city], "street_label": self.streets[self.street]}
-            return self.async_create_entry(title=user_input["name"], data=data, options={k:user_input[k] for k in DEFAULTS})
-        return self.async_show_form(step_id="finish", data_schema=vol.Schema({vol.Required("name", default=self.cities[self.city].split(" / ")[-1] + " " + self.streets[self.street]): str, **fields(DEFAULTS)}))
+            uid = address_id(data)
+            existing = await self.async_set_unique_id(uid)
+            if existing is not None and (entry is None or existing.entry_id != entry.entry_id):
+                return self.async_abort(reason="already_configured")
+            if any(address_id(e.data) == uid for e in self._async_current_entries() if entry is None or e.entry_id != entry.entry_id):
+                return self.async_abort(reason="already_configured")
+            options = {k:user_input[k] for k in DEFAULTS}
+            if entry is not None:
+                # The existing update listener reloads the entry; do not reload twice.
+                return self.async_update_and_abort(entry, unique_id=uid, title=user_input["name"], data=reconfigured_data(entry.data, data), options=options)
+            return self.async_create_entry(title=user_input["name"], data=data, options=options)
+        default_name = entry.title if entry else self.cities[self.city].split(" / ")[-1] + " " + self.streets[self.street]
+        settings = DEFAULTS | dict(entry.options) if entry else DEFAULTS
+        return self.async_show_form(step_id="finish", data_schema=vol.Schema({vol.Required("name", default=default_name): vol.All(str, vol.Strip, vol.Length(min=1)), **fields(settings)}))
 
     @staticmethod
     @callback

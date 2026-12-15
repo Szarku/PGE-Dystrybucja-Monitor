@@ -20,4 +20,6 @@ async def async_unload_entry(hass, entry):
 
 async def async_remove_entry(hass, entry):
     from homeassistant.helpers.storage import Store
-    await Store(hass, 1, f"{DOMAIN}.history.{entry.entry_id}").async_remove()
+    from .address import history_keys
+    for key in history_keys(DOMAIN, entry.entry_id, entry.data):
+        await Store(hass, 1, key).async_remove()
