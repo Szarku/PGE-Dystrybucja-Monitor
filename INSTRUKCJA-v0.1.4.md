@@ -1,0 +1,5 @@
+# v0.1.4 – historia zgłoszeń PGE
+
+Prześlij zawartość ZIP do katalogu głównego repozytorium i utwórz wydanie v0.1.4 (Latest). Zaktualizuj przez HACS i zrestartuj HA.
+
+Historia zaczyna się po aktualizacji. Zapis jest osobny dla każdego wpisu konfiguracji, w magazynie HA. Usunięcie integracji dla adresu usuwa jego historię. Archiwum przechowuje zgłoszenia przez 90 dni od pierwszego skutecznego odczytu API bez danego zgłoszenia. Zdarzenie trafia do historycznego kalendarza wyłącznie jeżeli wcześniej zostało zaobserwowane jako trwające i później zniknęło z API. Koniec archiwalnego wydarzenia jest orientacyjny (wcześniejsza z dat: ostatnio zgłoszony koniec lub pierwszy odczyt bez zgłoszenia), nie jest pomiarem faktycznego przywrócenia zasilania. Przyszłe zdarzenie, które zniknęło przed zaobserwowaniem jego trwania, nie trafia do kalendarza historycznego. Błąd pobierania nie oznacza zniknięcia zgłoszenia. Brak zmian w identyfikatorach encji i konfiguracji. Historia nie jest dostępna w osobnym sensorze. Nie odtwarza zdarzeń sprzed instalacji.

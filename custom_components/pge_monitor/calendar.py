@@ -9,10 +9,10 @@ async def async_setup_entry(hass, entry, async_add_entities):
 class Calendar(Base, CalendarEntity):
     def events(self):
         events = []
-        for r in self.coordinator.data["rows"]:
+        for r in self.coordinator.calendar_rows():
             if not r["start"] or not r["end"] or r["end"] <= r["start"]:
                 continue
-            events.append(CalendarEvent(start=r["start"], end=r["end"], summary=("PGE – Awaria" if r["kind"] == "failure" else "PGE – Planowane wyłączenie") + " – " + self.coordinator.entry.title, description=r["description"], location=r["location"], uid=r["uid"]))
+            events.append(CalendarEvent(start=r["start"], end=r["end"], summary=("[Archiwum] " if r.get("archived") else "") + ("PGE – Awaria" if r["kind"] == "failure" else "PGE – Planowane wyłączenie") + " – " + self.coordinator.entry.title, description=r["description"], location=r["location"], uid=r["uid"]))
         return sorted(events, key=lambda e:e.start)
 
     @property

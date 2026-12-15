@@ -3,20 +3,37 @@ from datetime import timedelta
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util.dt import utcnow
 from .api import API, normalize
-from .const import DEFAULTS
+from .const import DEFAULTS, DOMAIN
+from homeassistant.helpers.storage import Store
+from .history import reconcile, archived_rows
 
 class Coordinator(DataUpdateCoordinator):
     def __init__(self, hass, entry, session):
         self.entry = entry
         self.settings = DEFAULTS | dict(entry.options)
         self.api = API(session)
+        self.history_store = Store(hass, 1, f"{DOMAIN}.history.{entry.entry_id}")
+        self.history = {}
         super().__init__(hass, logging.getLogger(__name__), name=entry.title, update_interval=timedelta(minutes=self.settings["interval"]))
+
+    async def async_load_history(self):
+        self.history = await self.history_store.async_load() or {}
+
+    def calendar_rows(self):
+        rows = (self.data or {}).get("rows", [])
+        return rows + [r for r in archived_rows(self.history, utcnow())
+                       if self.settings["failures" if r["kind"] == "failure" else "planned"]]
 
     async def _async_update_data(self):
         try:
             rows = normalize(await self.api.outages(self.entry.data["city_sym"], self.entry.data.get("street_sym")))
+            now = utcnow()
+            history = reconcile(self.history, rows, now)
+            if history != self.history:
+                await self.history_store.async_save(history)
+                self.history = history
             rows = [r for r in rows if self.settings["failures" if r["kind"] == "failure" else "planned"]]
-            return {"rows": rows, "updated": utcnow()}
+            return {"rows": rows, "updated": now}
         except Exception as exc:
             raise UpdateFailed(f"PGE: {exc}") from exc
 
