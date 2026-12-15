@@ -83,3 +83,17 @@ Integracja pobiera dane bezpośrednio z interfejsów wykorzystywanych przez serw
 - API zgłoszeń: `https://power-outage.gkpge.pl/api/power-outage`
 
 Projekt społecznościowy, niezależny od PGE Dystrybucja S.A. Ikona projektu nie jest oficjalnym znakiem PGE. Informacje o pochodzeniu wiedzy technicznej: [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md).
+
+
+## Informacja prawna
+
+PGE Dystrybucja Monitor jest niezależnym, nieoficjalnym projektem open source przeznaczonym dla Home Assistant.
+
+Projekt nie jest powiązany, sponsorowany, autoryzowany ani wspierany przez PGE Dystrybucja S.A.
+
+Nazwa PGE Dystrybucja jest wykorzystywana wyłącznie w celu identyfikacji źródła danych.
+
+Integracja korzysta z publicznie dostępnych informacji o awariach i planowanych wyłączeniach energii elektrycznej. Prawa do danych źródłowych oraz znaków towarowych pozostają przy ich uprawnionych właścicielach.
+
+Integracja nie zastępuje oficjalnych komunikatów PGE Dystrybucja S.A. i nie gwarantuje kompletności ani aktualności udostępnianych informacji.
+
