@@ -1,0 +1,25 @@
+# Zmień entity_id i usługę notify na swoje rzeczywiste wartości.
+# Dodaj jako automatyzację YAML w HA. Powiadomienia zależą od danych dostępnych przed terminem.
+alias: PGE - przypomnienia
+triggers:
+  - trigger: calendar
+    entity_id: calendar.pge_dom_kalendarz
+    event: start
+    offset: '-24:00:00'
+  - trigger: calendar
+    entity_id: calendar.pge_dom_kalendarz
+    event: start
+    offset: '-01:00:00'
+  - trigger: calendar
+    entity_id: calendar.pge_dom_kalendarz
+    event: start
+    offset: '-00:15:00'
+conditions:
+  - condition: template
+    value_template: "{{ 'Planowane' in trigger.calendar_event.summary }}"
+actions:
+  - action: notify.mobile_app_twoj_telefon
+    data:
+      title: PGE - planowane wyłączenie
+      message: "{{ trigger.calendar_event.summary }}: {{ trigger.calendar_event.start }} – {{ trigger.calendar_event.end }}"
+mode: queued
