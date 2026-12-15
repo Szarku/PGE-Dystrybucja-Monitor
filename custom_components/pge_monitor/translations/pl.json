@@ -59,7 +59,7 @@
   "entity": {
     "sensor": {
       "status": {
-        "name": "Status",
+        "name": "Status zgłoszeń PGE",
         "state": {
           "failure": "Awaria",
           "planned_active": "Trwa planowane wyłączenie",
@@ -68,46 +68,46 @@
         }
       },
       "failure_count": {
-        "name": "Liczba awarii"
+        "name": "Liczba aktywnych awarii"
       },
       "planned_count": {
-        "name": "Liczba planowanych"
+        "name": "Liczba planowanych wyłączeń"
       },
       "next_start": {
-        "name": "Następne wyłączenie"
+        "name": "Najbliższe planowane wyłączenie"
       },
       "next_end": {
-        "name": "Koniec wyłączenia"
+        "name": "Planowany koniec najbliższego wyłączenia"
       },
       "hours": {
-        "name": "Czas do wyłączenia"
+        "name": "Czas do planowanego wyłączenia"
       },
       "restoration": {
-        "name": "Przywrócenie zasilania"
+        "name": "Przewidywane przywrócenie zasilania"
       },
       "updated": {
-        "name": "Ostatnia aktualizacja"
+        "name": "Ostatnia aktualizacja danych PGE"
       }
     },
     "binary_sensor": {
       "failure": {
-        "name": "Awaria"
+        "name": "Aktywna awaria sieci"
       },
       "planned": {
-        "name": "Planowane"
+        "name": "Zaplanowane wyłączenie"
       },
       "outage": {
-        "name": "Przerwa"
+        "name": "Aktywna przerwa w dostawie energii"
       }
     },
     "calendar": {
       "calendar": {
-        "name": "Kalendarz"
+        "name": "Kalendarz przerw w dostawie energii"
       }
     },
     "button": {
       "refresh": {
-        "name": "Odśwież"
+        "name": "Odśwież dane PGE"
       }
     }
   }

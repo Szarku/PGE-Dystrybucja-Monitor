@@ -59,7 +59,7 @@
   "entity": {
     "sensor": {
       "status": {
-        "name": "Status",
+        "name": "PGE outage status",
         "state": {
           "failure": "Failure",
           "planned_active": "Planned outage active",
@@ -68,46 +68,46 @@
         }
       },
       "failure_count": {
-        "name": "Failure count"
+        "name": "Active failure count"
       },
       "planned_count": {
-        "name": "Planned count"
+        "name": "Scheduled outage count"
       },
       "next_start": {
-        "name": "Next outage"
+        "name": "Next scheduled outage"
       },
       "next_end": {
-        "name": "Outage end"
+        "name": "Next scheduled outage end"
       },
       "hours": {
-        "name": "Hours until outage"
+        "name": "Time until scheduled outage"
       },
       "restoration": {
-        "name": "Estimated restoration"
+        "name": "Estimated power restoration"
       },
       "updated": {
-        "name": "Last update"
+        "name": "Last PGE data update"
       }
     },
     "binary_sensor": {
       "failure": {
-        "name": "Failure"
+        "name": "Active grid failure"
       },
       "planned": {
-        "name": "Planned"
+        "name": "Scheduled outage"
       },
       "outage": {
-        "name": "Outage"
+        "name": "Active power outage"
       }
     },
     "calendar": {
       "calendar": {
-        "name": "Calendar"
+        "name": "Power outage calendar"
       }
     },
     "button": {
       "refresh": {
-        "name": "Refresh"
+        "name": "Refresh PGE data"
       }
     }
   }

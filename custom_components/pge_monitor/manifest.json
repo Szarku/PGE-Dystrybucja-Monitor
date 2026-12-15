@@ -1,11 +1,14 @@
 {
   "domain": "pge_monitor",
   "name": "PGE Dystrybucja Monitor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "config_flow": true,
-  "documentation": "https://pgedystrybucja.pl/wylaczenia/aktualne-przerwy-w-dostawie-energii",
-  "codeowners": [],
+  "documentation": "https://github.com/Szarku/PGE-Dystrybucja-Monitor",
+  "codeowners": [
+    "@Szarku"
+  ],
   "iot_class": "cloud_polling",
   "integration_type": "service",
-  "requirements": []
+  "requirements": [],
+  "issue_tracker": "https://github.com/Szarku/PGE-Dystrybucja-Monitor/issues"
 }
