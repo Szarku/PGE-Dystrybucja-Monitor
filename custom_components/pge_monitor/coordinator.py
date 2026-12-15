@@ -1,4 +1,5 @@
 import logging
+import asyncio
 from time import monotonic
 from .health import Health
 from datetime import timedelta
@@ -14,7 +15,7 @@ class Coordinator(DataUpdateCoordinator):
     def __init__(self, hass, entry, session):
         self.entry = entry
         self.settings = DEFAULTS | dict(entry.options)
-        self.api = API(session)
+        self.api = API(session, hass.data.setdefault(f"{DOMAIN}_request_limiter", asyncio.Semaphore(2)))
         self.health = Health()
         self.history_store = Store(hass, 1, f"{DOMAIN}.history.{entry.entry_id}")
         self.history = {}
@@ -32,7 +33,8 @@ class Coordinator(DataUpdateCoordinator):
     async def _async_update_data(self):
         started = monotonic()
         try:
-            rows = normalize(await self.api.outages(self.entry.data["city_sym"], self.entry.data.get("street_sym")))
+            async with asyncio.timeout(60):
+                rows = normalize(await self.api.outages(self.entry.data["city_sym"], self.entry.data.get("street_sym")))
         except Exception as exc:
             self.health.record(utcnow(), monotonic() - started, exc)
             raise UpdateFailed(f"PGE API: {type(exc).__name__}") from exc

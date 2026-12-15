@@ -1,3 +1,7 @@
+import asyncio
+import random
+from email.utils import parsedate_to_datetime
+from datetime import timezone
 import aiohttp
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -9,13 +13,34 @@ OUTAGES = "https://power-outage.gkpge.pl/api/power-outage"
 TZ = ZoneInfo("Europe/Warsaw")
 
 class API:
-    def __init__(self, session):
+    def __init__(self, session, limiter=None):
         self.session = session
+        self.limiter = limiter or asyncio.Semaphore(2)
 
     async def get(self, url, params):
-        async with self.session.get(url, params=params, timeout=aiohttp.ClientTimeout(total=25), headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0"}) as response:
-            response.raise_for_status()
-            return await response.json(content_type=None)
+        for attempt in range(3):
+            delay = None
+            try:
+                async with self.limiter:
+                    async with self.session.get(url, params=params, timeout=aiohttp.ClientTimeout(total=10), headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0"}) as response:
+                        if response.status in (429, 502, 503, 504):
+                            header = response.headers.get("Retry-After")
+                            if header:
+                                try:
+                                    delay = max(0, float(header))
+                                except ValueError:
+                                    try:
+                                        delay = max(0, (parsedate_to_datetime(header) - datetime.now(timezone.utc)).total_seconds())
+                                    except (ValueError, TypeError, OverflowError):
+                                        pass
+                        response.raise_for_status()
+                        return await response.json(content_type=None)
+            except (aiohttp.ClientConnectionError, asyncio.TimeoutError, aiohttp.ClientResponseError) as exc:
+                if isinstance(exc, aiohttp.ClientResponseError) and exc.status not in (429, 502, 503, 504):
+                    raise
+                if attempt == 2 or (delay is not None and delay > 10):
+                    raise
+                await asyncio.sleep(max(delay or 0, 2 ** attempt + random.uniform(0, .5)))
 
     async def cities(self, name):
         result = await self.get(FALCON + "/teryt-city", {"cityName": name})
@@ -36,11 +61,16 @@ class API:
             if street:
                 params["streetSym"] = street
             result = await self.get(OUTAGES, params)
-            batch = result if isinstance(result, list) else result.get("items", result.get("content"))
+            batch = result if isinstance(result, list) else result.get("items", result.get("content")) if isinstance(result, dict) else None
             if not isinstance(batch, list):
                 raise ValueError("Invalid outage response")
             rows.extend(batch)
-            if len(batch) < 500 or (isinstance(result, dict) and (result.get("last") is True or page + 1 >= result.get("totalPages", 101))):
+            if isinstance(result, dict) and ("totalPages" in result or "last" in result):
+                if result.get("last") is True or ("totalPages" in result and page + 1 >= result["totalPages"]):
+                    return rows
+                if not batch:
+                    raise ValueError("Incomplete pagination")
+            elif len(batch) < 500:
                 return rows
         raise ValueError("Pagination limit exceeded")
 
