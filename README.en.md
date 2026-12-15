@@ -83,3 +83,16 @@ Independent community project; artwork is not the official PGE logo. Technical a
 ## v0.2.1 verification
 
 109 local unit/simulation tests passed on Python 3.13.5. Config flow and coordinator tests use simulated HA interfaces; full Home Assistant, Python 3.14, GitHub Actions and live API validation are pending. See the [Quality Scale self-audit](QUALITY_SCALE_AUDIT.md).
+
+
+## Legal notice
+
+PGE Dystrybucja Monitor is an independent, unofficial open-source project designed for Home Assistant.
+
+This project is not affiliated with, sponsored, authorized, or supported by PGE Dystrybucja S.A.
+
+The PGE Dystrybucja name is used solely to identify the data source.
+
+The integration uses publicly available information about power outages and scheduled power interruptions. All rights to the source data and trademarks remain with their respective owners.
+
+This integration does not replace official announcements from PGE Dystrybucja S.A. and does not guarantee the completeness, accuracy, or timeliness of the provided information.
