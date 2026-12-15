@@ -1,23 +1,50 @@
 # PGE Dystrybucja Monitor
 
-Nieoficjalna integracja Home Assistant — wersja testowa 0.1.0. Odczytuje zgłoszenia PGE, nie mierzy faktycznej obecności napięcia.
+![Logo](custom_components/pge_monitor/brand/logo.png)
 
-## Publikacja na GitHub
-1. Utwórz publiczne repozytorium `pge-monitor` na https://github.com/new.
-2. Rozpakuj ZIP. Prześlij zawartość katalogu (nie sam ZIP) do głównego katalogu repozytorium, zachowując strukturę `custom_components/pge_monitor/`. Najłatwiej użyć GitHub Desktop lub przesłać foldery przez przeglądarkę.
-3. Opcjonalnie utwórz release z tagiem `v0.1.0`.
-4. W HACS wybierz Niestandardowe repozytoria, wpisz `https://github.com/TWOJ_LOGIN/pge-monitor`, typ Integracja. W HA 2026.11+ użyj Marketplace, jeśli zastąpił HACS.
-5. Pobierz integrację, uruchom ponownie HA, przejdź do Ustawienia → Urządzenia i usługi → Dodaj integrację → PGE Dystrybucja Monitor.
-6. Wyszukaj miejscowość, wybierz właściwy powiat, wyszukaj ulicę i wybierz ją. Nadaj lokalizacji nazwę. Powtórz dla kolejnych ulic.
+Nieoficjalna integracja Home Assistant. [English documentation](README.en.md).
 
-## Funkcje
-8 sensorów, 3 binary sensory, kalendarz tylko do odczytu i przycisk odświeżania na lokalizację. Domyślne odpytywanie co 15 minut, zakres 5–120 minut. Opcje dostępne po konfiguracji. Brak ręcznego YAML. Wydarzenia kalendarza odzwierciedlają bieżącą odpowiedź PGE; odwołane i usunięte znikają, zmiany dat są automatyczne. Brak archiwum. Awarie bez obu dat nie pojawiają się w kalendarzu. Nieznana data końca pozostaje nieznana. Błąd API powoduje niedostępność encji zamiast fałszywego komunikatu o braku awarii.
+## Instalacja
+1. W HACS dodaj niestandardowe repozytorium `https://github.com/Szarku/PGE-Dystrybucja-Monitor` (Integracja).
+2. Pobierz, uruchom ponownie HA i dodaj PGE Dystrybucja Monitor w Ustawienia → Urządzenia i usługi.
+3. Wybierz miejscowość, ulicę (lub całą miejscowość), nazwę i interwał 5–120 min (domyślnie 15). Powtórz dla innych adresów.
 
-## Automatyzacje
-Przykład w `examples.yaml`: powiadomienie 24 h, 1 h i 15 min przed początkiem planowanej przerwy, według kalendarza. Wstaw faktyczne ID kalendarza oraz usługę powiadomień. Do automatyzacji magazynu energii użyj własnych encji i bezpiecznych limitów producenta; nie ma uniwersalnej usługi ładowania. Przewidywane przywrócenie zasilania można monitorować przez sensor timestamp. Powiadomienia nie są automatycznie instalowane.
+## Funkcje i ograniczenia
+22 encje na adres przy włączonym kalendarzu: 16 sensorów, 4 binary sensory, kalendarz i przycisk. Rekonfiguracja przez menu wpisu zachowuje identyfikatory encji; historia jest oddzielona według adresu. Opcje pozwalają zmienić interwał i zakres monitorowania. Historia archiwalna jest przechowywana do 90 dni (czyszczenie przy obsłudze danego adresu). Kalendarz wymaga poprawnych obu dat. API nie mierzy napięcia; brak zgłoszeń nie gwarantuje zasilania. Brak filtrowania numeru budynku. Błąd pobrania nie oznacza braku awarii. Diagnostyka API jest liczona od uruchomienia.
 
-## Ograniczenia i testy
-Wybór miasta i ulicy oparty na kodach TERYT, bez filtrowania numeru budynku. Dane mogą dotyczyć tylko części ulicy — sprawdź opis w atrybucie `outages` sensora statusu. API może zmienić format lub odmówić połączenia. Nie wykonano testu na rzeczywistym Home Assistant ani na żywym API. Docelowy minimalny HA 2025.6 (niezweryfikowany). W przypadku błędu sprawdź dziennik HA. Testy parsera: `python -m unittest discover -s tests` (wymaga aiohttp).
+## Encje
+Nazwy identyfikatorów HA mogą różnić się od kluczy wewnętrznych, szczególnie po aktualizacji.
 
-## Źródło informacji o API
-https://github.com/gregopl/PGE-Dystrybucja-Outages — projekt gregopl, MIT; wykorzystano informacje o endpointach, parametrach i formacie odpowiedzi. Integracja nie jest oficjalnym produktem PGE.
+| Typ / Type | Polski | English | Internal key |
+|---|---|---|---|
+| `sensor` | Status zgłoszeń PGE | PGE outage status | `status` |
+| `sensor` | Liczba aktywnych awarii | Active failure count | `failure_count` |
+| `sensor` | Liczba planowanych wyłączeń | Scheduled outage count | `planned_count` |
+| `sensor` | Najbliższe planowane wyłączenie | Next scheduled outage | `next_start` |
+| `sensor` | Planowany koniec wyłączenia | Scheduled outage end | `next_end` |
+| `sensor` | Czas do planowanego wyłączenia | Time until scheduled outage | `hours` |
+| `sensor` | Przewidywane przywrócenie zasilania | Estimated power restoration | `restoration` |
+| `sensor` | Ostatnia aktualizacja danych PGE | Last PGE data update | `updated` |
+| `sensor` | Czas trwania najbliższego wyłączenia | Next scheduled outage duration | `planned_duration` |
+| `sensor` | Czas do przywrócenia zasilania | Time until power restoration | `restoration_hours` |
+| `sensor` | Lista planowanych wyłączeń | Scheduled outage list | `planned_list` |
+| `sensor` | Lista aktywnych awarii | Active failure list | `failure_list` |
+| `sensor` | Obszary objęte przerwami | Affected areas | `affected_area` |
+| `sensor` | Czas odpowiedzi API PGE | PGE API response time | `api_response_ms` |
+| `sensor` | Kolejne błędy API PGE | Consecutive PGE API errors | `api_consecutive_errors` |
+| `sensor` | Ostatnie udane pobranie z API PGE | Last successful PGE API fetch | `api_last_success` |
+| `binary_sensor` | Aktywna awaria sieci | Active grid failure | `failure` |
+| `binary_sensor` | Zaplanowane wyłączenie | Scheduled outage | `planned` |
+| `binary_sensor` | Aktywna przerwa w dostawie energii | Active power outage | `outage` |
+| `binary_sensor` | Dostępność API PGE | PGE API connectivity | `api_available` |
+| `calendar` | Kalendarz przerw w dostawie energii | Power outage calendar | `calendar` |
+| `button` | Odśwież dane PGE | Refresh PGE data | `refresh` |
+
+## Zdarzenia
+`pge_monitor_outage`: `new`, `rescheduled`, `updated`, `withdrawn`, `removed`, `reappeared`. Pola: `change`, `uid`, `kind`, `previous`, `current`, `observed_at`, `entry_id`, `address`. Pierwszy udany odczyt ustanawia punkt odniesienia; nie odtwarza zmian podczas wyłączenia HA. Zniknięcie zgłoszenia nie potwierdza przywrócenia zasilania.
+
+## Diagnostyka i testy
+Menu wpisu integracji → Pobierz diagnostykę. Testy: `python -m pip install aiohttp`, `python -m unittest discover -s tests -v`. GitHub Actions uruchamia testy, Hassfest i HACS. Walidacja zdalna i testy archiwum pozostają do potwierdzenia. Lokalne logo wymaga HA 2026.3+; widoczność w HACS zależy od wersji. Minimalna wersja w hacs.json to 2025.6, niepotwierdzona testem kompatybilności.
+
+## Źródła
+Informacje o API: https://github.com/gregopl/PGE-Dystrybucja-Outages (MIT). Projekt niezależny od PGE; ikona projektu nie jest oficjalnym znakiem PGE.

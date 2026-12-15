@@ -3,6 +3,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.event import async_track_time_interval
 from datetime import timedelta
 from .const import DOMAIN, VERSION
+from .naming import device_name
 
 class Base(CoordinatorEntity):
     _attr_has_entity_name = True
@@ -12,7 +13,7 @@ class Base(CoordinatorEntity):
         self.key = key
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_translation_key = key
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)}, name=f"PGE {entry.title}", manufacturer="PGE Dystrybucja", sw_version=VERSION)
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)}, name=device_name(entry.title), manufacturer="PGE Dystrybucja", sw_version=VERSION)
 
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
