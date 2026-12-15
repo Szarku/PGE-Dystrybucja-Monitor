@@ -102,6 +102,15 @@
       },
       "affected_area": {
         "name": "Obszary objęte przerwami"
+      },
+      "api_response_ms": {
+        "name": "Czas odpowiedzi API PGE"
+      },
+      "api_consecutive_errors": {
+        "name": "Kolejne błędy API PGE"
+      },
+      "api_last_success": {
+        "name": "Ostatnie udane pobranie z API PGE"
       }
     },
     "binary_sensor": {
@@ -113,6 +122,9 @@
       },
       "outage": {
         "name": "Aktywna przerwa w dostawie energii"
+      },
+      "api_available": {
+        "name": "Dostępność API PGE"
       }
     },
     "calendar": {

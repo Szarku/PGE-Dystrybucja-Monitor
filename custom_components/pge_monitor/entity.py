@@ -23,6 +23,10 @@ class Base(CoordinatorEntity):
 
     @property
     def icon(self):
+        if self.key == "api_available":
+            return "mdi:cloud-check-outline" if self.coordinator.health.ok else "mdi:cloud-off-outline"
+        if self.key in ("api_response_ms", "api_consecutive_errors", "api_last_success"):
+            return {"api_response_ms": "mdi:timer-outline", "api_consecutive_errors": "mdi:alert-circle-outline", "api_last_success": "mdi:cloud-check-outline"}[self.key]
         if self.key == "status":
             return {"failure": "mdi:alert-octagon", "planned_active": "mdi:flash-off", "planned": "mdi:calendar-clock", "clear": "mdi:check-circle-outline"}.get(self.coordinator.snapshot()["status"], "mdi:help-circle-outline")
         if self.key in ("failure", "planned", "outage"):

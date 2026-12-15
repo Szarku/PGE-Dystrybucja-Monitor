@@ -1,4 +1,6 @@
 import logging
+from time import monotonic
+from .health import Health
 from datetime import timedelta
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util.dt import utcnow
@@ -13,6 +15,7 @@ class Coordinator(DataUpdateCoordinator):
         self.entry = entry
         self.settings = DEFAULTS | dict(entry.options)
         self.api = API(session)
+        self.health = Health()
         self.history_store = Store(hass, 1, f"{DOMAIN}.history.{entry.entry_id}")
         self.history = {}
         self._event_baseline_ready = False
@@ -27,9 +30,15 @@ class Coordinator(DataUpdateCoordinator):
                        if self.settings["failures" if r["kind"] == "failure" else "planned"]]
 
     async def _async_update_data(self):
+        started = monotonic()
         try:
             rows = normalize(await self.api.outages(self.entry.data["city_sym"], self.entry.data.get("street_sym")))
-            now = utcnow()
+        except Exception as exc:
+            self.health.record(utcnow(), monotonic() - started, exc)
+            raise UpdateFailed(f"PGE API: {type(exc).__name__}") from exc
+        now = utcnow()
+        self.health.record(now, monotonic() - started)
+        try:
             history = reconcile(self.history, rows, now)
             changes = list(detect_changes(self.history, history, now)) if self._event_baseline_ready else []
             if history != self.history:
@@ -45,7 +54,7 @@ class Coordinator(DataUpdateCoordinator):
             rows = [r for r in rows if self.settings["failures" if r["kind"] == "failure" else "planned"]]
             return {"rows": rows, "updated": now}
         except Exception as exc:
-            raise UpdateFailed(f"PGE: {exc}") from exc
+            raise UpdateFailed(f"PGE local processing: {type(exc).__name__}") from exc
 
     def snapshot(self):
         now = utcnow()

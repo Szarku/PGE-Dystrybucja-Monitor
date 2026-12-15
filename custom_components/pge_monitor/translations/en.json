@@ -102,6 +102,15 @@
       },
       "affected_area": {
         "name": "Affected areas"
+      },
+      "api_response_ms": {
+        "name": "PGE API response time"
+      },
+      "api_consecutive_errors": {
+        "name": "Consecutive PGE API errors"
+      },
+      "api_last_success": {
+        "name": "Last successful PGE API fetch"
       }
     },
     "binary_sensor": {
@@ -113,6 +122,9 @@
       },
       "outage": {
         "name": "Active power outage"
+      },
+      "api_available": {
+        "name": "PGE API connectivity"
       }
     },
     "calendar": {
