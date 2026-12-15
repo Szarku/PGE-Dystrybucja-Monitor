@@ -77,7 +77,7 @@
         "name": "Next scheduled outage"
       },
       "next_end": {
-        "name": "Next scheduled outage end"
+        "name": "Scheduled outage end"
       },
       "hours": {
         "name": "Time until scheduled outage"
@@ -87,6 +87,21 @@
       },
       "updated": {
         "name": "Last PGE data update"
+      },
+      "planned_duration": {
+        "name": "Next scheduled outage duration"
+      },
+      "restoration_hours": {
+        "name": "Time until power restoration"
+      },
+      "planned_list": {
+        "name": "Scheduled outage list"
+      },
+      "failure_list": {
+        "name": "Active failure list"
+      },
+      "affected_area": {
+        "name": "Affected areas"
       }
     },
     "binary_sensor": {

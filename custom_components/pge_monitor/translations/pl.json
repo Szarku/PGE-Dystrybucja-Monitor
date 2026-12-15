@@ -77,7 +77,7 @@
         "name": "Najbliższe planowane wyłączenie"
       },
       "next_end": {
-        "name": "Planowany koniec najbliższego wyłączenia"
+        "name": "Planowany koniec wyłączenia"
       },
       "hours": {
         "name": "Czas do planowanego wyłączenia"
@@ -87,6 +87,21 @@
       },
       "updated": {
         "name": "Ostatnia aktualizacja danych PGE"
+      },
+      "planned_duration": {
+        "name": "Czas trwania najbliższego wyłączenia"
+      },
+      "restoration_hours": {
+        "name": "Czas do przywrócenia zasilania"
+      },
+      "planned_list": {
+        "name": "Lista planowanych wyłączeń"
+      },
+      "failure_list": {
+        "name": "Lista aktywnych awarii"
+      },
+      "affected_area": {
+        "name": "Obszary objęte przerwami"
       }
     },
     "binary_sensor": {
