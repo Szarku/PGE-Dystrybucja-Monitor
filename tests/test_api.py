@@ -1,9 +1,6 @@
-import importlib.util
-from pathlib import Path
 import unittest
-spec = importlib.util.spec_from_file_location('pge_api', Path(__file__).parents[1]/'custom_components/pge_monitor/api.py')
-api = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(api)
+from pge_test_loader import load
+api = load("api")
 class TestAPI(unittest.TestCase):
     def test_normalize(self):
         rows = [{'id':1,'type':2,'startAt':'2026-12-17T08:00:00','stopAt':'2026-12-17T14:00:00'}, {'id':2,'type':1,'deleted':True}]

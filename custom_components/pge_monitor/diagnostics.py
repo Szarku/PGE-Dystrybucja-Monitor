@@ -14,6 +14,7 @@ async def async_get_config_entry_diagnostics(hass, entry):
             "settings": {k: coordinator.settings[k] for k in ("interval", "planned", "failures", "calendar")},
             "row_counts": {kind: sum(r["kind"] == kind for r in rows) for kind in ("planned", "failure")},
             "history_count": len(coordinator.history),
+            "history_invalid_records": coordinator.history_invalid_records,
             "history_counts": history_counts(coordinator.history, utcnow()),
             "history_last_saved": (coordinator.history_last_saved.isoformat()
                                    if coordinator.history_last_saved else None),

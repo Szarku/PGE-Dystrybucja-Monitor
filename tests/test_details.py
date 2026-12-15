@@ -1,9 +1,7 @@
-import importlib.util
-from pathlib import Path
 from datetime import datetime, timedelta, timezone
 import unittest
-spec = importlib.util.spec_from_file_location('details', Path(__file__).parents[1]/'custom_components/pge_monitor/details.py')
-m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+from pge_test_loader import load
+m = load("details")
 class TestDetails(unittest.TestCase):
     def test_details(self):
         now = datetime(2026,12,15,8,tzinfo=timezone.utc)

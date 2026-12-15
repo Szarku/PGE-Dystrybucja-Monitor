@@ -21,6 +21,24 @@ Nieoficjalna integracja Home Assistant. [English documentation](README.en.md).
 
 Aktualizacja z v0.1.9 nie zmienia kluczy encji, identyfikatorów urządzeń, kluczy ani formatu magazynu historii. Zmienia się znaczenie wymienionych sześciu encji; sprawdź ewentualne automatyzacje korzystające z nich.
 
+### Zmiany w v0.2.1
+
+- Obliczenia i porównania czasu korzystają z UTC; daty w atrybutach zachowują przesunięcie strefy czasowej. Przy niejednoznacznej jesiennej godzinie bez przesunięcia przyjmowana jest pierwsza z dwóch godzin (jak wcześniej). Nieistniejąca lokalna godzina podczas wiosennej zmiany czasu jest błędem danych, a nie podstawą usuwania historii.
+- Dodanie lub rekonfiguracja adresu sprawdza również kompletność odpowiedzi API zgłoszeń. Pusta poprawna odpowiedź jest akceptowana. Niespójna paginacja lub błędne rekordy przerywają aktualizację i nie powodują oznaczania dotychczasowych zgłoszeń jako usuniętych. Jeśli API nie podaje metadanych, kompletność krótkiej strony nie jest możliwa do niezależnego potwierdzenia.
+- Identyfikator zastępczy zgłoszenia bez ID/UUID pozostaje zgodny z v0.2.0 (SHA-256 treści rekordu). Zmiana treści zgłoszenia bez identyfikatora może nadal zostać potraktowana jako nowe zgłoszenie.
+- Jeden minutowy zegar na adres aktualizuje tylko encje zależne od czasu. Encje diagnostyczne są aktualizowane po pobraniu, a podczas kolejnych błędów koordynatora również przez wspólny zegar. Nie powstają dodatkowe zapytania do PGE.
+- Historia jest zapisywana natychmiast przy zmianie treści, obecności, zaobserwowanego stanu aktywnego lub retencji. Jeśli zmienia się wyłącznie `last_seen`, zapis jest wykonywany przy udanym pobraniu nie wcześniej niż po godzinie od utrwalonej wartości. W pamięci `last_seen` pozostaje aktualny; po restarcie może odpowiadać ostatniemu zapisowi okresowemu. Format i klucze magazynu pozostają bez zmian.
+- Uszkodzone rekordy historii są pomijane z ostrzeżeniem, poprawne pozostają w użyciu. `history_invalid_records` pokazuje liczbę odrzuconych rekordów przy wczytaniu (dla nieprawidłowego całego magazynu wartość 1). Pominięte rekordy mogą zostać nadpisane przy następnym udanym zapisie; wykonaj kopię zapasową przed aktualizacją, szczególnie gdy podejrzewasz uszkodzenie magazynu.
+
+## Aktualizacja danych i opcje
+
+Pierwsze pobranie odbywa się przy uruchomieniu wpisu; później koordynator pobiera dane według interwału (5–120 min, domyślnie 15). Przycisk odświeżania pozwala zażądać ręcznej aktualizacji. Wybrane błędy transportowe są ponawiane maksymalnie trzy razy łącznie, a wspólny limit równoległych zapytań wynosi 2. Zegar encji nie wywołuje API. Monitorowanie awarii i planowanych zgłoszeń oraz kalendarz można przełączać w opcjach niezależnie dla każdego adresu; zmiana opcji nie oznacza odwołania zgłoszenia PGE.
+
+## Usuwanie i rozwiązywanie problemów
+
+- W Ustawienia → Urządzenia i usługi wybierz konkretny wpis PGE Dystrybucja Monitor i usuń go. Usunięcie wpisu usuwa jego encje oraz magazyny historii przypisanych adresów; nie jest to czyszczenie bazy Recorder HA. Aby usunąć całe rozszerzenie, usuń wszystkie wpisy, a następnie integrację z HACS.
+- W razie problemu sprawdź stan API, ostatnie udane pobranie oraz Ustawienia → System → Logi. W menu wpisu pobierz diagnostykę. Przed publicznym udostępnieniem sprawdź również dane systemowe dodawane przez HA i usuń informacje prywatne. Nie czyść historii w celu naprawienia niedostępności API.
+
 ## Encje
 Nazwy identyfikatorów HA mogą różnić się od kluczy wewnętrznych, szczególnie po aktualizacji.
 
@@ -53,7 +71,7 @@ Nazwy identyfikatorów HA mogą różnić się od kluczy wewnętrznych, szczegó
 `pge_monitor_outage`: `new`, `rescheduled`, `updated`, `withdrawn`, `removed`, `reappeared`. Pola: `change`, `uid`, `kind`, `previous`, `current`, `observed_at`, `entry_id`, `address`. Pierwszy udany odczyt ustanawia punkt odniesienia; nie odtwarza zmian podczas wyłączenia HA. Zniknięcie zgłoszenia nie potwierdza przywrócenia zasilania.
 
 ## Diagnostyka i testy
-Menu wpisu integracji → Pobierz diagnostykę. Testy: `python -m pip install aiohttp`, `python -m unittest discover -s tests -v`. GitHub Actions uruchamia testy, Hassfest i HACS. Macierz GitHub Actions obejmuje Python 3.13 i 3.14. Testy obejmują również symulowany koordynator, błędy API, zdarzenia i odtworzenie historii z symulowanego magazynu. Walidacja zdalna v0.2.0 i testy archiwum w rzeczywistym HA pozostają do potwierdzenia.
+Menu wpisu integracji → Pobierz diagnostykę. Testy: `python -m pip install aiohttp`, `python -m unittest discover -s tests -v`. GitHub Actions uruchamia testy, Hassfest i HACS. Macierz GitHub Actions obejmuje Python 3.13 i 3.14. Testy obejmują również symulowany koordynator, błędy API, zdarzenia i odtworzenie historii z symulowanego magazynu. Lokalnie v0.2.1 przeszło 109 testów na Python 3.13.5. Testy Config Flow i koordynatora są symulacjami, nie pełnymi testami HA. Walidacja v0.2.1 w GitHub Actions, Python 3.14, rzeczywistym HA i z aktualną odpowiedzią PGE pozostaje do wykonania. [Audyt Quality Scale](QUALITY_SCALE_AUDIT.md).
 
 Diagnostyka zachowuje `history_count` (wszystkie zapisane rekordy). `history_counts.present` oznacza rekordy nadal obecne w ostatnim udanym pobraniu, nie wyłącznie aktywne przerwy; `removed` — rekordy usunięte z API, `archived` — ich podzbiór kwalifikujący się do archiwum kalendarza przed zastosowaniem filtrów konfiguracji, `removed_not_archived` — pozostałe usunięte rekordy. `history_last_saved` to czas ostatniego udanego zapisu historii od uruchomienia danego wpisu (UTC w środowisku HA), lub null, jeśli nie było zapisu. Nie zmieniamy formatu danych na dysku, dlatego ten znacznik nie jest przywracany po restarcie (`history_last_saved_scope: since_entry_setup`). Lokalne logo wymaga HA 2026.3+; widoczność w HACS zależy od wersji. Minimalna wersja w hacs.json to 2025.6, niepotwierdzona testem kompatybilności.
 

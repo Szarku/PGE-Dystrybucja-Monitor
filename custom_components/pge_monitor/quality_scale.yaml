@@ -1,0 +1,169 @@
+# Unofficial self-assessment for this custom integration.
+# No quality tier is claimed in manifest.json.
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: "No custom service actions are registered."
+  appropriate-polling:
+    status: todo
+    comment: "Default 15 min and configurable 5–120 min; official PGE limits have not been independently verified."
+  brands:
+    status: todo
+    comment: "Local brand assets are present; formal Core branding criteria are not verified."
+  common-modules:
+    status: done
+    comment: "Shared coordinator, entities and constants."
+  config-flow:
+    status: done
+    comment: "UI setup and options flow."
+  config-flow-test-coverage:
+    status: todo
+    comment: "Simulated flow tests exist; actual Home Assistant flow tests and coverage measurement are pending."
+  dependency-transparency:
+    status: done
+    comment: "Direct HTTP API; no additional runtime packages in the manifest."
+  docs-actions:
+    status: exempt
+    comment: "No custom service actions; the standard refresh button is documented."
+  docs-conditions:
+    status: exempt
+    comment: "No custom conditions are registered."
+  docs-high-level-description:
+    status: done
+    comment: "README describes the purpose and the data source."
+  docs-installation-instructions:
+    status: done
+    comment: "README describes HACS and UI installation."
+  docs-removal-instructions:
+    status: done
+    comment: "README describes address removal and history deletion."
+  docs-triggers:
+    status: todo
+    comment: "The event pge_monitor_outage is documented; formal trigger documentation review is pending."
+  entity-event-setup:
+    status: done
+    comment: "Minute callbacks are registered after entity addition and unsubscribed on removal."
+  entity-unique-id:
+    status: done
+    comment: "Existing entry ID and entity key form the unique ID."
+  has-entity-name:
+    status: done
+    comment: "Entity naming uses the device and translation key."
+  runtime-data:
+    status: done
+    comment: "The coordinator is stored in entry.runtime_data."
+  test-before-configure:
+    status: done
+    comment: "Outage endpoint is validated before saving a new or reconfigured address."
+  test-before-setup:
+    status: done
+    comment: "Setup awaits the first coordinator refresh."
+  unique-config-entry:
+    status: todo
+    comment: "Manual duplicate checks and simulation pass; verify Core rule and actual HA flow behavior."
+  # Silver
+  action-exceptions:
+    status: exempt
+    comment: "No custom service actions are registered."
+  config-entry-unloading:
+    status: done
+    comment: "Unloads platforms; the shared timer is removed with its last subscriber."
+  docs-configuration-parameters:
+    status: done
+    comment: "README documents polling and monitoring options."
+  docs-installation-parameters:
+    status: done
+    comment: "README explains the city, street, name and polling interval."
+  entity-unavailable:
+    status: done
+    comment: "Outage entities use coordinator availability; health and refresh entities intentionally remain accessible."
+  integration-owner:
+    status: todo
+    comment: "The public repository has a codeowner; formal Core ownership is not established."
+  log-when-unavailable:
+    status: done
+    comment: "Coordinator uses standard HA update failure and recovery logging."
+  parallel-updates:
+    status: todo
+    comment: "API has a shared request limiter; review platform-level Core parallel update requirements."
+  reauthentication-flow:
+    status: exempt
+    comment: "Public endpoints do not require authentication."
+  test-coverage:
+    status: todo
+    comment: "109 unit and simulated tests; no measured Core coverage."
+  # Gold
+  devices:
+    status: done
+    comment: "A device is registered for every selected address."
+  diagnostics:
+    status: done
+    comment: "Integration diagnostics omit address and report description data."
+  discovery:
+    status: exempt
+    comment: "User-selected addresses are not automatically discoverable devices."
+  discovery-update-info:
+    status: exempt
+    comment: "No discovery flow."
+  docs-data-update:
+    status: done
+    comment: "README explains API interval, retries and local time updates."
+  docs-examples:
+    status: todo
+    comment: "Additional documented use examples can be developed."
+  docs-known-limitations:
+    status: done
+    comment: "Known API, outage duration and archive limitations are documented."
+  docs-supported-devices:
+    status: exempt
+    comment: "The integration monitors a public cloud service rather than hardware models."
+  docs-supported-functions:
+    status: done
+    comment: "Entity and event references are included."
+  docs-troubleshooting:
+    status: done
+    comment: "README includes troubleshooting steps and diagnostic privacy cautions."
+  docs-use-cases:
+    status: todo
+    comment: "More use-case documentation is pending."
+  dynamic-devices:
+    status: exempt
+    comment: "All address entries are explicitly configured by users."
+  entity-category:
+    status: done
+    comment: "API health entities use the diagnostic category."
+  entity-device-class:
+    status: todo
+    comment: "Review every entity class against current HA recommendations."
+  entity-disabled-by-default:
+    status: todo
+    comment: "All existing entities intentionally stay enabled for compatibility; formal rule review is pending."
+  entity-translations:
+    status: done
+    comment: "Polish and English translation keys are present."
+  exception-translations:
+    status: todo
+    comment: "Configuration errors are translated; internal update exceptions need review."
+  icon-translations:
+    status: todo
+    comment: "Icons are currently implemented in entity code."
+  reconfiguration-flow:
+    status: done
+    comment: "User can change an existing address and preserve entity identity."
+  repair-issues:
+    status: todo
+    comment: "No Repairs issues yet."
+  stale-devices:
+    status: exempt
+    comment: "One user-managed device per entry, no discovered devices to expire."
+  # Platinum
+  async-dependency:
+    status: done
+    comment: "aiohttp provides asynchronous HTTP requests."
+  inject-websession:
+    status: done
+    comment: "API receives HA-managed HTTP session."
+  strict-typing:
+    status: todo
+    comment: "Strict type annotations and static typing checks are not complete."

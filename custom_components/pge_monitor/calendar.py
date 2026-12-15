@@ -1,6 +1,7 @@
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 from homeassistant.util.dt import utcnow
 from .entity import Base
+from .time_utils import utc
 from .changes import calendar_description
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -15,15 +16,15 @@ class Calendar(Base, CalendarEntity):
         street = data.get("street_label", "") if data.get("street_sym") else ""
         address = ", ".join(x for x in (city, street) if x) or self.coordinator.address_title
         for r in self.coordinator.calendar_rows():
-            if not r["start"] or not r["end"] or r["end"] <= r["start"]:
+            if not r["start"] or not r["end"] or utc(r["end"]) <= utc(r["start"]):
                 continue
             events.append(CalendarEvent(start=r["start"], end=r["end"], summary=("[Archiwum] " if r.get("archived") else "") + ("PGE – Awaria" if r["kind"] == "failure" else "PGE – Planowane wyłączenie") + " – " + self.coordinator.address_title, description=calendar_description(r), location=r["location"] or address, uid=r["uid"]))
-        return sorted(events, key=lambda e:e.start)
+        return sorted(events, key=lambda e:utc(e.start))
 
     @property
     def event(self):
         now = utcnow()
-        return next((e for e in self.events() if e.end > now), None)
+        return next((e for e in self.events() if utc(e.end) > utc(now)), None)
 
     async def async_get_events(self, hass, start_date, end_date):
-        return [e for e in self.events() if e.start < end_date and e.end > start_date]
+        return [e for e in self.events() if utc(e.start) < utc(end_date) and utc(e.end) > utc(start_date)]

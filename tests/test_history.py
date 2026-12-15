@@ -1,10 +1,8 @@
-import importlib.util
-from pathlib import Path
 from datetime import datetime, timedelta, timezone
 import unittest
 import json
-spec = importlib.util.spec_from_file_location('history', Path(__file__).parents[1]/'custom_components/pge_monitor/history.py')
-m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+from pge_test_loader import load
+m = load("history")
 class TestHistory(unittest.TestCase):
     def setUp(self):
         self.now = datetime(2026,12,15,8,tzinfo=timezone.utc)

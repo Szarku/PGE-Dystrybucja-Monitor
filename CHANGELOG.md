@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1
+- Use UTC for elapsed-time arithmetic, ordering and event comparisons; preserve report offsets and existing history IDs. Handle DST transitions and reject nonexistent local times.
+- Validate pagination totals, page metadata, repeated/overlapping pages and malformed report records; do not reconcile history on incomplete fetches.
+- Validate the outage API before saving or reconfiguring addresses; keep failed form input and reject duplicates before fetching.
+- Validate v1 history records on load; retain valid records, log invalid counts and expose `history_invalid_records` in diagnostics.
+- Save material history changes immediately and checkpoint unchanged reports no sooner than hourly; retain fresh `last_seen` in memory.
+- Use a shared minute timer per address; update time-dependent entities and preserve diagnostics during consecutive errors.
+- Share description cleanup and preserve raw report text. Retain the existing fallback content hash for reports with no ID/UUID.
+- Add 58 regression tests (109 total); include an unofficial Quality Scale self-assessment without claiming a tier.
+- Existing entity IDs, device IDs, settings, event fields, and v1 storage keys/schema are unchanged. Local Python 3.13.5 tests passed; remote CI, actual HA and live PGE verification remain pending.
+
 ## 0.2.0
 - Fix ongoing scheduled outages: scheduled flag and count now agree with the list; end and full duration include ongoing outages.
 - Estimate restoration for both failures and ongoing scheduled outages, including overlapping reports and unknown end times.

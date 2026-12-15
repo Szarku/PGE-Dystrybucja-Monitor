@@ -1,13 +1,7 @@
-import importlib.util
-from pathlib import Path
 from datetime import datetime, timezone, timedelta
 import unittest
 import json
-root = Path(__file__).parents[1]/'custom_components/pge_monitor'
-def load(name):
-    spec = importlib.util.spec_from_file_location(name, root/(name+'.py'))
-    module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
-    return module
+from pge_test_loader import load
 c, h = load('changes'), load('history')
 class TestChanges(unittest.TestCase):
     def setUp(self):

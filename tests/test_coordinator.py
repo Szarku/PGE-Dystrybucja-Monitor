@@ -39,10 +39,13 @@ class MemoryStore:
 def load_modules():
     modules = {}
     for name in ('homeassistant', 'homeassistant.helpers', 'homeassistant.helpers.update_coordinator',
-                 'homeassistant.helpers.storage', 'homeassistant.util', 'homeassistant.util.dt'):
+                 'homeassistant.helpers.storage', 'homeassistant.util', 'homeassistant.util.dt',
+                 'homeassistant.core', 'homeassistant.helpers.event'):
         modules[name] = ModuleType(name)
     modules['homeassistant.helpers.update_coordinator'].DataUpdateCoordinator = BaseCoordinator
     modules['homeassistant.helpers.update_coordinator'].UpdateFailed = UpdateFailed
+    modules['homeassistant.core'].callback = lambda f: f
+    modules['homeassistant.helpers.event'].async_track_time_interval = Mock(return_value=Mock())
     modules['homeassistant.helpers.storage'].Store = MemoryStore
     modules['homeassistant.util.dt'].utcnow = lambda: datetime.now(timezone.utc)
     pkg = ModuleType('_pge_monitor_test')
@@ -130,7 +133,7 @@ class TestCoordinator(unittest.IsolatedAsyncioTestCase):
         await self.refresh(c, [self.row])
         self.assertTrue(c.health.ok)
         self.assertEqual(c.health.consecutive_errors, 0)
-        self.assertEqual(c.history_last_saved, self.now)
+        self.assertEqual(c.history_last_saved, saved)
         self.hass.bus.async_fire.assert_not_called()
 
     async def test_failed_storage_write_does_not_advance_timestamp(self):
@@ -158,3 +161,88 @@ class TestCoordinator(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(c2.calendar_rows(), [])
         original = await self.make_coordinator()
         self.assertEqual(len(original.history), 1)
+
+    async def test_checkpoint_reduces_writes_and_keeps_memory_current(self):
+        c = await self.make_coordinator()
+        await self.refresh(c, [self.row])
+        c.history_store.async_save = AsyncMock(wraps=c.history_store.async_save)
+        first = self.now
+        for _ in range(11):
+            self.now += timedelta(minutes=5)
+            await self.refresh(c, [self.row])
+        self.assertEqual(c.history_last_saved, first)
+        c.history_store.async_save.assert_not_awaited()
+        self.assertEqual(c.history['648185']['last_seen'], self.now.isoformat())
+        self.now += timedelta(minutes=5)
+        await self.refresh(c, [self.row])
+        c.history_store.async_save.assert_awaited_once()
+        self.assertEqual(c.history_last_saved, self.now)
+
+    async def test_invalid_history_retains_good_records_and_reports_count(self):
+        c = await self.make_coordinator()
+        await self.refresh(c, [self.row])
+        self.hass.storage[c.history_store.key]['broken'] = {'row': {'description': 'private'}}
+        with self.assertLogs(coordinator.__name__, 'WARNING') as logs:
+            restored = await self.make_coordinator()
+        self.assertEqual(restored.history_invalid_records, 1)
+        self.assertEqual(list(restored.history), ['648185'])
+        self.assertNotIn('private', ''.join(logs.output))
+        await self.refresh(restored, [self.row])
+        self.entry.runtime_data = restored
+        report = await diagnostics.async_get_config_entry_diagnostics(self.hass, self.entry)
+        self.assertEqual(report['history_invalid_records'], 1)
+        self.assertEqual(report['history_count'], 1)
+
+    async def test_incomplete_page_does_not_remove_existing_history(self):
+        from pge_test_loader import load
+        c = await self.make_coordinator()
+        await self.refresh(c, [self.row])
+        old = deepcopy(c.history)
+        client = load('api').API(None)
+        client.get = AsyncMock(return_value={'content': [], 'totalPages': 2, 'totalElements': 1, 'last': True})
+        c.api = client
+        with self.assertRaises(UpdateFailed):
+            await c._async_update_data()
+        self.assertEqual(c.history, old)
+        self.assertFalse(c.health.ok)
+        self.hass.bus.async_fire.assert_not_called()
+
+    async def test_shared_clock_updates_dynamic_and_failed_health(self):
+        c = await self.make_coordinator()
+        cancel = Mock()
+        dynamic1, dynamic2, health = Mock(), Mock(), Mock()
+        with patch.object(coordinator, 'async_track_time_interval', return_value=cancel) as track:
+            stop1 = c.async_add_clock_listener(dynamic1)
+            stop2 = c.async_add_clock_listener(dynamic2)
+            stop3 = c.async_add_clock_listener(health, health=True)
+            track.assert_called_once()
+            self.assertEqual(track.call_args.args[2], timedelta(minutes=1))
+            c.last_update_success = True
+            c._async_clock_tick(self.now)
+            dynamic1.assert_called_once()
+            dynamic2.assert_called_once()
+            health.assert_not_called()
+            c.last_update_success = False
+            c._async_clock_tick(self.now)
+            c._async_clock_tick(self.now)
+            self.assertEqual(health.call_count, 2)
+            self.assertEqual(dynamic1.call_count, 1)
+            stop1()
+            stop2()
+            cancel.assert_not_called()
+            stop3()
+            cancel.assert_called_once()
+            self.assertIsNone(c._clock_cancel)
+            self.assertEqual(c._clock_listeners, {})
+
+    async def test_repeated_api_failures_health_counter(self):
+        c = await self.make_coordinator()
+        await self.refresh(c, [self.row])
+        c.api.outages.side_effect = TimeoutError('offline')
+        for _ in range(3):
+            with self.assertRaises(UpdateFailed):
+                await c._async_update_data()
+        self.assertEqual(c.health.consecutive_errors, 3)
+        self.assertEqual(len(c.history), 1)
+        await self.refresh(c, [self.row])
+        self.assertEqual(c.health.consecutive_errors, 0)
