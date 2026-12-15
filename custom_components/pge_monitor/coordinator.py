@@ -6,6 +6,7 @@ from .api import API, normalize
 from .const import DEFAULTS, DOMAIN
 from homeassistant.helpers.storage import Store
 from .history import reconcile, archived_rows
+from .changes import detect_changes
 
 class Coordinator(DataUpdateCoordinator):
     def __init__(self, hass, entry, session):
@@ -14,6 +15,7 @@ class Coordinator(DataUpdateCoordinator):
         self.api = API(session)
         self.history_store = Store(hass, 1, f"{DOMAIN}.history.{entry.entry_id}")
         self.history = {}
+        self._event_baseline_ready = False
         super().__init__(hass, logging.getLogger(__name__), name=entry.title, update_interval=timedelta(minutes=self.settings["interval"]))
 
     async def async_load_history(self):
@@ -29,9 +31,17 @@ class Coordinator(DataUpdateCoordinator):
             rows = normalize(await self.api.outages(self.entry.data["city_sym"], self.entry.data.get("street_sym")))
             now = utcnow()
             history = reconcile(self.history, rows, now)
+            changes = list(detect_changes(self.history, history, now)) if self._event_baseline_ready else []
             if history != self.history:
                 await self.history_store.async_save(history)
                 self.history = history
+            self._event_baseline_ready = True
+            for change in changes:
+                if self.settings["failures" if change["kind"] == "failure" else "planned"]:
+                    self.hass.bus.async_fire("pge_monitor_outage", {
+                        **change, "entry_id": self.entry.entry_id,
+                        "address": self.entry.title,
+                    })
             rows = [r for r in rows if self.settings["failures" if r["kind"] == "failure" else "planned"]]
             return {"rows": rows, "updated": now}
         except Exception as exc:

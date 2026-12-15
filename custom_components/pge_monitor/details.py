@@ -1,5 +1,10 @@
 """Additional outage details, independent of Home Assistant."""
 
+import re
+
+def clean_description(text):
+    return re.sub(r',\s*(?:,\s*)+', ', ', (text or '').strip())
+
 def details(rows, now):
     planned = sorted((r for r in rows if r["kind"] == "planned" and (r["end"] is None or r["end"] > now)), key=lambda r: (r["start"] is None, r["start"] or now))
     failures = [r for r in rows if r["kind"] == "failure" and (r["start"] is None or r["start"] <= now) and (r["end"] is None or r["end"] > now)]
@@ -8,7 +13,7 @@ def details(rows, now):
     duration = (nxt["end"] - nxt["start"]).total_seconds()/3600 if nxt and nxt["end"] and nxt["end"] > nxt["start"] else None
     restoration = max((r["end"] for r in failures), default=None) if all(r["end"] for r in failures) else None
     areas = list(dict.fromkeys(area for r in planned + failures
-                               if (area := ((r.get("location") or "").strip() or (r.get("description") or "").strip()))))
+                               if (area := ((r.get("location") or "").strip() or clean_description(r.get("description"))))))
     def serialize(items):
         return [{**r, "start": r["start"].isoformat() if r["start"] else None, "end": r["end"].isoformat() if r["end"] else None} for r in items]
     return {"planned_duration": round(duration, 2) if duration is not None else None,
