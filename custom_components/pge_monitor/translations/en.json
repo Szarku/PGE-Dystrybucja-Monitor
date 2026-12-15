@@ -1,0 +1,114 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Search city",
+        "data": {
+          "city": "City"
+        }
+      },
+      "pick_city": {
+        "title": "Select city",
+        "data": {
+          "city_sym": "City"
+        }
+      },
+      "street": {
+        "title": "Search street",
+        "data": {
+          "street": "Street (empty = list)"
+        }
+      },
+      "pick_street": {
+        "title": "Select street",
+        "data": {
+          "street_sym": "Street"
+        }
+      },
+      "finish": {
+        "title": "Location settings",
+        "data": {
+          "name": "Location name",
+          "interval": "Interval (minutes)",
+          "planned": "Planned outages",
+          "failures": "Failures",
+          "calendar": "Calendar"
+        }
+      }
+    },
+    "error": {
+      "not_found": "No results",
+      "cannot_connect": "PGE connection error"
+    },
+    "abort": {
+      "already_configured": "Address already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "interval": "Interval (minutes)",
+          "planned": "Planned outages",
+          "failures": "Failures",
+          "calendar": "Calendar"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "failure": "Failure",
+          "planned_active": "Planned outage active",
+          "planned": "Outage scheduled",
+          "clear": "No reported outages"
+        }
+      },
+      "failure_count": {
+        "name": "Failure count"
+      },
+      "planned_count": {
+        "name": "Planned count"
+      },
+      "next_start": {
+        "name": "Next outage"
+      },
+      "next_end": {
+        "name": "Outage end"
+      },
+      "hours": {
+        "name": "Hours until outage"
+      },
+      "restoration": {
+        "name": "Estimated restoration"
+      },
+      "updated": {
+        "name": "Last update"
+      }
+    },
+    "binary_sensor": {
+      "failure": {
+        "name": "Failure"
+      },
+      "planned": {
+        "name": "Planned"
+      },
+      "outage": {
+        "name": "Outage"
+      }
+    },
+    "calendar": {
+      "calendar": {
+        "name": "Calendar"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Refresh"
+      }
+    }
+  }
+}

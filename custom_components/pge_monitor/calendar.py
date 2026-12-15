@@ -1,0 +1,24 @@
+from homeassistant.components.calendar import CalendarEntity, CalendarEvent
+from homeassistant.util.dt import utcnow
+from .entity import Base
+
+async def async_setup_entry(hass, entry, async_add_entities):
+    if entry.runtime_data.settings["calendar"]:
+        async_add_entities([Calendar(entry.runtime_data, "calendar")])
+
+class Calendar(Base, CalendarEntity):
+    def events(self):
+        events = []
+        for r in self.coordinator.data["rows"]:
+            if not r["start"] or not r["end"] or r["end"] <= r["start"]:
+                continue
+            events.append(CalendarEvent(start=r["start"], end=r["end"], summary=("PGE – Awaria" if r["kind"] == "failure" else "PGE – Planowane wyłączenie") + " – " + self.coordinator.entry.title, description=r["description"], location=r["location"], uid=r["uid"]))
+        return sorted(events, key=lambda e:e.start)
+
+    @property
+    def event(self):
+        now = utcnow()
+        return next((e for e in self.events() if e.end > now), None)
+
+    async def async_get_events(self, hass, start_date, end_date):
+        return [e for e in self.events() if e.start < end_date and e.end > start_date]

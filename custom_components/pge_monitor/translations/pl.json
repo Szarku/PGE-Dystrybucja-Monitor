@@ -1,0 +1,114 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Wyszukaj miejscowość",
+        "data": {
+          "city": "Miejscowość"
+        }
+      },
+      "pick_city": {
+        "title": "Wybierz miejscowość",
+        "data": {
+          "city_sym": "Miejscowość"
+        }
+      },
+      "street": {
+        "title": "Wyszukaj ulicę",
+        "data": {
+          "street": "Ulica (puste = lista ulic)"
+        }
+      },
+      "pick_street": {
+        "title": "Wybierz ulicę",
+        "data": {
+          "street_sym": "Ulica"
+        }
+      },
+      "finish": {
+        "title": "Ustawienia lokalizacji",
+        "data": {
+          "name": "Nazwa lokalizacji",
+          "interval": "Interwał (minuty)",
+          "planned": "Planowane wyłączenia",
+          "failures": "Awarie",
+          "calendar": "Kalendarz"
+        }
+      }
+    },
+    "error": {
+      "not_found": "Brak wyników",
+      "cannot_connect": "Błąd połączenia z PGE"
+    },
+    "abort": {
+      "already_configured": "Adres już dodano"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "interval": "Interwał (minuty)",
+          "planned": "Planowane wyłączenia",
+          "failures": "Awarie",
+          "calendar": "Kalendarz"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "failure": "Awaria",
+          "planned_active": "Trwa planowane wyłączenie",
+          "planned": "Zaplanowano wyłączenie",
+          "clear": "Brak zgłoszonych przerw"
+        }
+      },
+      "failure_count": {
+        "name": "Liczba awarii"
+      },
+      "planned_count": {
+        "name": "Liczba planowanych"
+      },
+      "next_start": {
+        "name": "Następne wyłączenie"
+      },
+      "next_end": {
+        "name": "Koniec wyłączenia"
+      },
+      "hours": {
+        "name": "Czas do wyłączenia"
+      },
+      "restoration": {
+        "name": "Przywrócenie zasilania"
+      },
+      "updated": {
+        "name": "Ostatnia aktualizacja"
+      }
+    },
+    "binary_sensor": {
+      "failure": {
+        "name": "Awaria"
+      },
+      "planned": {
+        "name": "Planowane"
+      },
+      "outage": {
+        "name": "Przerwa"
+      }
+    },
+    "calendar": {
+      "calendar": {
+        "name": "Kalendarz"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Odśwież"
+      }
+    }
+  }
+}
