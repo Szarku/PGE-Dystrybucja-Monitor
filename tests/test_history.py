@@ -32,3 +32,12 @@ class TestHistory(unittest.TestCase):
         h = m.reconcile({},[self.row],self.now)
         h = m.reconcile(h,[],self.now+timedelta(hours=2))
         self.assertEqual(m.reconcile(h,[],self.now+timedelta(days=91)),{})
+    def test_diagnostic_counts(self):
+        future = {**self.row, 'uid': 'future', 'kind': 'planned', 'start': self.now + timedelta(minutes=30)}
+        current = {**self.row, 'uid': 'current'}
+        h = m.reconcile({}, [self.row, future, current], self.now)
+        self.assertEqual(m.history_counts(h, self.now), {'present': 3, 'removed': 0, 'archived': 0, 'removed_not_archived': 0})
+        later = self.now + timedelta(minutes=15)
+        h = m.reconcile(h, [current], later)
+        self.assertEqual(m.history_counts(h, later), {'present': 1, 'removed': 2, 'archived': 1, 'removed_not_archived': 1})
+        self.assertEqual(m.history_counts(h, later + timedelta(days=91))['archived'], 0)

@@ -12,6 +12,15 @@ Nieoficjalna integracja Home Assistant. [English documentation](README.en.md).
 ## Funkcje i ograniczenia
 22 encje na adres przy włączonym kalendarzu: 16 sensorów, 4 binary sensory, kalendarz i przycisk. Rekonfiguracja przez menu wpisu zachowuje identyfikatory encji; historia jest oddzielona według adresu. Opcje pozwalają zmienić interwał i zakres monitorowania. Historia archiwalna jest przechowywana do 90 dni (czyszczenie przy obsłudze danego adresu). Kalendarz wymaga poprawnych obu dat. API nie mierzy napięcia; brak zgłoszeń nie gwarantuje zasilania. Brak filtrowania numeru budynku. Błąd pobrania nie oznacza braku awarii. Diagnostyka API jest liczona od uruchomienia.
 
+### Znaczenie sensorów od v0.2.0
+
+- `planned`, `planned_count` i `planned_list` obejmują trwające oraz przyszłe planowane zgłoszenia, których zgłoszony termin zakończenia jeszcze nie upłynął (lub nie został podany).
+- `next_start` i `hours` dotyczą wyłącznie przyszłego wyłączenia. `next_end` i `planned_duration` dotyczą najwcześniej rozpoczętego trwającego planowanego wyłączenia, a przy jego braku najbliższego przyszłego. Przy jednoczesnym trwającym i przyszłym wyłączeniu te pary sensorów mogą zatem opisywać różne zgłoszenia. Czas trwania oznacza całkowity czas zgłoszenia, nie czas pozostały.
+- `restoration` i `restoration_hours` obejmują wszystkie trwające zgłoszenia awarii i planowanych przerw; przy nakładaniu się zdarzeń przyjmują najpóźniejszy zgłoszony koniec. Jeśli którekolwiek trwające zgłoszenie nie ma daty końca, wynik jest nieznany. Nie jest to pomiar ani gwarancja przywrócenia zasilania.
+- Status ma priorytet `failure` → `planned_active` → `planned` → `clear`. Sensory binarne awarii i planowanego wyłączenia mogą jednocześnie mieć stan ON. Granice przedziałów: początek włącznie, koniec wyłącznie. Brak daty początku jest traktowany jak już rozpoczęte zgłoszenie, zgodnie z dotychczasową logiką.
+
+Aktualizacja z v0.1.9 nie zmienia kluczy encji, identyfikatorów urządzeń, kluczy ani formatu magazynu historii. Zmienia się znaczenie wymienionych sześciu encji; sprawdź ewentualne automatyzacje korzystające z nich.
+
 ## Encje
 Nazwy identyfikatorów HA mogą różnić się od kluczy wewnętrznych, szczególnie po aktualizacji.
 
@@ -44,7 +53,15 @@ Nazwy identyfikatorów HA mogą różnić się od kluczy wewnętrznych, szczegó
 `pge_monitor_outage`: `new`, `rescheduled`, `updated`, `withdrawn`, `removed`, `reappeared`. Pola: `change`, `uid`, `kind`, `previous`, `current`, `observed_at`, `entry_id`, `address`. Pierwszy udany odczyt ustanawia punkt odniesienia; nie odtwarza zmian podczas wyłączenia HA. Zniknięcie zgłoszenia nie potwierdza przywrócenia zasilania.
 
 ## Diagnostyka i testy
-Menu wpisu integracji → Pobierz diagnostykę. Testy: `python -m pip install aiohttp`, `python -m unittest discover -s tests -v`. GitHub Actions uruchamia testy, Hassfest i HACS. Walidacja zdalna i testy archiwum pozostają do potwierdzenia. Lokalne logo wymaga HA 2026.3+; widoczność w HACS zależy od wersji. Minimalna wersja w hacs.json to 2025.6, niepotwierdzona testem kompatybilności.
+Menu wpisu integracji → Pobierz diagnostykę. Testy: `python -m pip install aiohttp`, `python -m unittest discover -s tests -v`. GitHub Actions uruchamia testy, Hassfest i HACS. Macierz GitHub Actions obejmuje Python 3.13 i 3.14. Testy obejmują również symulowany koordynator, błędy API, zdarzenia i odtworzenie historii z symulowanego magazynu. Walidacja zdalna v0.2.0 i testy archiwum w rzeczywistym HA pozostają do potwierdzenia.
 
-## Źródła
-Informacje o API: https://github.com/gregopl/PGE-Dystrybucja-Outages (MIT). Projekt niezależny od PGE; ikona projektu nie jest oficjalnym znakiem PGE.
+Diagnostyka zachowuje `history_count` (wszystkie zapisane rekordy). `history_counts.present` oznacza rekordy nadal obecne w ostatnim udanym pobraniu, nie wyłącznie aktywne przerwy; `removed` — rekordy usunięte z API, `archived` — ich podzbiór kwalifikujący się do archiwum kalendarza przed zastosowaniem filtrów konfiguracji, `removed_not_archived` — pozostałe usunięte rekordy. `history_last_saved` to czas ostatniego udanego zapisu historii od uruchomienia danego wpisu (UTC w środowisku HA), lub null, jeśli nie było zapisu. Nie zmieniamy formatu danych na dysku, dlatego ten znacznik nie jest przywracany po restarcie (`history_last_saved_scope: since_entry_setup`). Lokalne logo wymaga HA 2026.3+; widoczność w HACS zależy od wersji. Minimalna wersja w hacs.json to 2025.6, niepotwierdzona testem kompatybilności.
+
+## Źródło danych
+
+Integracja pobiera dane bezpośrednio z interfejsów wykorzystywanych przez serwis [PGE Dystrybucja](https://pgedystrybucja.pl/wylaczenia):
+
+- API lokalizacji: `https://falcon.gkpge.pl/public`
+- API zgłoszeń: `https://power-outage.gkpge.pl/api/power-outage`
+
+Projekt społecznościowy, niezależny od PGE Dystrybucja S.A. Ikona projektu nie jest oficjalnym znakiem PGE. Informacje o pochodzeniu wiedzy technicznej: [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md).

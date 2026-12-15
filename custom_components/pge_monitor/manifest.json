@@ -1,14 +1,17 @@
-
 {
   "domain": "pge_monitor",
   "name": "PGE Dystrybucja Monitor",
-  "categories": ["energy"],
-  "codeowners": ["@Szarku"],
+  "categories": [
+    "energy"
+  ],
+  "codeowners": [
+    "@Szarku"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/Szarku/PGE-Dystrybucja-Monitor",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/Szarku/PGE-Dystrybucja-Monitor/issues",
   "requirements": [],
-  "version": "0.1.9"
+  "version": "0.2.0"
 }

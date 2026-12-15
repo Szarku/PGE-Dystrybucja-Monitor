@@ -11,6 +11,7 @@ from homeassistant.helpers.storage import Store
 from .history import reconcile, archived_rows
 from .changes import detect_changes
 from .address import history_key
+from .details import snapshot
 
 class Coordinator(DataUpdateCoordinator):
     def __init__(self, hass, entry, session):
@@ -22,6 +23,7 @@ class Coordinator(DataUpdateCoordinator):
         self.health = Health()
         self.history_store = Store(hass, 1, history_key(DOMAIN, entry.entry_id, self.address_data))
         self.history = {}
+        self.history_last_saved = None
         self._event_baseline_ready = False
         super().__init__(hass, logging.getLogger(__name__), name=entry.title, update_interval=timedelta(minutes=self.settings["interval"]))
 
@@ -49,6 +51,7 @@ class Coordinator(DataUpdateCoordinator):
             if history != self.history:
                 await self.history_store.async_save(history)
                 self.history = history
+                self.history_last_saved = utcnow()
             self._event_baseline_ready = True
             for change in changes:
                 if self.settings["failures" if change["kind"] == "failure" else "planned"]:
@@ -62,11 +65,5 @@ class Coordinator(DataUpdateCoordinator):
             raise UpdateFailed(f"PGE local processing: {type(exc).__name__}") from exc
 
     def snapshot(self):
-        now = utcnow()
-        rows = self.data["rows"] if self.data else []
-        active = [r for r in rows if (r["start"] is None or r["start"] <= now) and (r["end"] is None or r["end"] > now)]
-        failures = [r for r in active if r["kind"] == "failure"]
-        upcoming = sorted((r for r in rows if r["kind"] == "planned" and r["start"] and r["start"] > now), key=lambda r:r["start"])
-        planned_active = [r for r in active if r["kind"] == "planned"]
-        nxt = upcoming[0] if upcoming else {}
-        return dict(status="failure" if failures else "planned_active" if planned_active else "planned" if upcoming else "clear", failure=bool(failures), planned=bool(upcoming), outage=bool(active), failure_count=len(failures), planned_count=len(upcoming), next_start=nxt.get("start"), next_end=nxt.get("end"), hours=round((nxt["start"]-now).total_seconds()/3600,2) if nxt else None, restoration=max((r["end"] for r in failures if r["end"]), default=None) if all(r["end"] for r in failures) else None, updated=self.data["updated"] if self.data else None)
+        data = self.data or {}
+        return snapshot(data.get("rows", []), utcnow(), data.get("updated"))

@@ -57,3 +57,12 @@ def archived_rows(records, now):
                'description': (row['description'] + '\n\nArchiwum zgłoszenia PGE. '
                                'Zniknięcie z API: ' + removed.isoformat() +
                                '. Koniec wydarzenia jest orientacyjny; nie potwierdza przywrócenia zasilania.')}
+
+
+def history_counts(records, now):
+    """Separate current API records, removed records and calendar archive entries."""
+    present = sum(not record.get('removed_at') for record in records.values())
+    removed = len(records) - present
+    archived = sum(1 for _ in archived_rows(records, now))
+    return {"present": present, "removed": removed, "archived": archived,
+            "removed_not_archived": removed - archived}
