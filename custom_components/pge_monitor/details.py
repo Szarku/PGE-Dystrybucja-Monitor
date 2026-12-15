@@ -7,7 +7,8 @@ def details(rows, now):
     nxt = upcoming[0] if upcoming else None
     duration = (nxt["end"] - nxt["start"]).total_seconds()/3600 if nxt and nxt["end"] and nxt["end"] > nxt["start"] else None
     restoration = max((r["end"] for r in failures), default=None) if all(r["end"] for r in failures) else None
-    areas = list(dict.fromkeys(r["location"] for r in planned + failures if r["location"]))
+    areas = list(dict.fromkeys(area for r in planned + failures
+                               if (area := ((r.get("location") or "").strip() or (r.get("description") or "").strip()))))
     def serialize(items):
         return [{**r, "start": r["start"].isoformat() if r["start"] else None, "end": r["end"].isoformat() if r["end"] else None} for r in items]
     return {"planned_duration": round(duration, 2) if duration is not None else None,
