@@ -1,4 +1,3 @@
-
 name: Validate integration
 
 on:
@@ -11,12 +10,16 @@ permissions:
 
 jobs:
   tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.13', '3.14']
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.13'
+          python-version: ${{ matrix.python-version }}
       - run: python -m pip install aiohttp
       - run: python -m compileall -q custom_components/pge_monitor
       - run: python -m unittest discover -s tests -v
